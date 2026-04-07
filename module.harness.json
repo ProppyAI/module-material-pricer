@@ -1,0 +1,34 @@
+{
+  "name": "material-pricer",
+  "version": "1.0.0",
+  "description": "Material pricing — distributor lookups, catalog management, cost calculations",
+  "category": "ops",
+  "entities": {
+    "produces": ["line-item"],
+    "consumes": ["estimate"],
+    "extends": {}
+  },
+  "tools": [
+    { "name": "lookup-price", "description": "Look up current price for a material from distributor", "permissions": ["line-item:write"] },
+    { "name": "update-catalog", "description": "Update the local material catalog with current pricing", "permissions": ["line-item:write"] },
+    { "name": "calculate-materials", "description": "Calculate materials needed for an estimate", "permissions": ["estimate:read", "line-item:write"] }
+  ],
+  "hooks": [
+    { "event": "PriceChanged", "action": "update-open-estimates", "type": "post" }
+  ],
+  "dependencies": [],
+  "externalServices": [
+    { "name": "electrical-supply-api", "required": false }
+  ],
+  "config": {
+    "default_distributor": { "type": "string", "default": "graybar" },
+    "price_cache_hours": { "type": "number", "default": 24 },
+    "markup_on_materials": { "type": "number", "default": 10 }
+  },
+  "agents": [
+    { "name": "pricing-agent", "description": "Distributor price lookups, material calculations, catalog updates", "capabilities": ["price:lookup", "material:calculate", "catalog:update"] }
+  ],
+  "cron": [
+    { "name": "weekly-price-refresh", "schedule": "0 5 * * 1", "action": "refresh-distributor-pricing", "description": "Refresh distributor pricing weekly on Mondays at 5am" }
+  ]
+}
